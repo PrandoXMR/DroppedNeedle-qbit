@@ -57,6 +57,15 @@ _TIERS = (
     ("low", re.compile(r"\b(128|96|64)\b", re.I)),
 )
 
+# DroppedNeedle's plugin tier only says "lossless"; it cannot express bit depth
+# or read a recipe from a release title. Catch the common hi-res labels here so
+# a 16-bit-only quality list is not handed "FLAC 24-96" as plain lossless.
+_HIRES = re.compile(
+    r"(?:\b24\s*[-_./,]?\s*(?:bits?\b|(?:44[.,]?1|48|88[.,]?2|96|176[.,]?4|192|352[.,]?8|384)(?:\s*(?:khz|k))?\b)"
+    r"|\bhi[\s._-]?res\b)",
+    re.I,
+)
+
 
 _STOPWORDS = {"the", "a", "an", "and", "of"}
 _COLLECTION = re.compile(r"discograph|collection|complete|anthology|\bbox ?set\b|\bbest of\b|greatest hits", re.I)
@@ -195,6 +204,11 @@ def quality_tier(title: str) -> str:
     return ""
 
 
+def is_hires(title: str) -> bool:
+    """Whether a release title says 24-bit / hi-res (e.g. 'FLAC 24-96')."""
+    return bool(_HIRES.search(title or ""))
+
+
 def _text(value) -> str:
     return (value or "").strip() if isinstance(value, str) else ""
 
@@ -240,6 +254,9 @@ class QBittorrent:
             return max(0, int(self._setting("min_seeders") or 1))
         except ValueError:
             return 1
+
+    def _allow_hires(self) -> bool:
+        return self._setting("allow_hires").casefold() in {"1", "true", "yes", "on"}
 
     # -- HTTP -----------------------------------------------------------
 
@@ -484,9 +501,10 @@ class QBittorrent:
             return []
 
         min_seeders = self._min_seeders()
+        allow_hires = self._allow_hires()
         scored = []
         ref_links = {}  # stable ref payload -> Prowlarr's fresh download link
-        skipped = {"usenet": 0, "no link": 0, "seeders": 0}
+        skipped = {"usenet": 0, "no link": 0, "seeders": 0, "hi-res": 0}
         for release in releases:
             if str(release.get("protocol") or "torrent").lower() != "torrent":
                 skipped["usenet"] += 1
@@ -504,6 +522,9 @@ class QBittorrent:
                 skipped["seeders"] += 1
                 continue
             title = str(release.get("title") or "")
+            if not allow_hires and is_hires(title):
+                skipped["hi-res"] += 1
+                continue
             score = score_release(artist, album, title, year)
             scored.append(
                 (
