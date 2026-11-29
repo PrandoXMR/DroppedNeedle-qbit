@@ -108,11 +108,15 @@ async def test_errors_and_timeouts_return_empty():
     async def bad(url, kw):
         return Response(401, {}, b"", url)
 
+    async def broken(url, kw):
+        return Response(200, {"content-type": "text/html"}, b"\n<!doctype html><p>bad</p>", url)
+
     async def slow(url, kw):
         await asyncio.sleep(1)
 
     assert await make(handler=boom)[0].search_album("A", "B") == []
     assert await make(handler=bad)[0].search_album("A", "B") == []
+    assert await make(handler=broken)[0].search_album("A", "B") == []
     assert await make(handler=slow)[0].search_album("A", "B", timeout=0.05) == []
 
 

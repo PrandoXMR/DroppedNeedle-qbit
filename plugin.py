@@ -447,7 +447,15 @@ class QBittorrent:
             raise RuntimeError("Prowlarr rejected the API key")
         if response.status_code != 200:
             raise RuntimeError(f"Prowlarr answered HTTP {response.status_code}")
-        found = response.json()
+        body = response.text.strip()
+        if not body:
+            return []
+        try:
+            found = json.loads(body)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(
+                f"Prowlarr returned invalid JSON (HTTP {response.status_code}): {body[:120]!r}"
+            ) from exc
         return found if isinstance(found, list) else []
 
     async def _search_variants(self, queries: list[str], categories: list[str], timeout: float) -> list[dict]:

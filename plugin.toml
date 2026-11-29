@@ -40,7 +40,7 @@ help = "Results with fewer seeders are dropped. Defaults to 1."
 [[settings]]
 key = "allow_hires"
 label = "Allow 24-bit / hi-res releases"
-help = "On by default. Possible values: true, false, 1, 0, yes, no, on, off. Set to false to skip titles naming 24-bit or hi-res FLAC (e.g. FLAC 24-96), so a 16-bit-only quality list is respected."
+help = "On or Off. On by default. Set to Off to skip titles naming 24-bit or hi-res FLAC (e.g. FLAC 24-96), so a 16-bit-only quality list is respected."
 
 [[settings]]
 key = "url"

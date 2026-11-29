@@ -24,7 +24,7 @@ settings.
 | Prowlarr URL / API key | Prowlarr address and key (Settings > General). Leave empty to use a different indexer plugin |
 | Prowlarr categories | Newznab ids, default `3000` (Audio) |
 | Minimum seeders | Default `1` |
-| Allow 24-bit / hi-res releases | On by default (`true`). Possible values: `true`, `false`, `1`, `0`, `yes`, `no`, `on`, `off`. Set to `false` to skip 24-bit / hi-res FLAC releases |
+| Allow 24-bit / hi-res releases | On or Off. On by default. Set to Off to skip 24-bit / hi-res FLAC releases |
 | qBittorrent URL | Web UI address, e.g. `http://qbittorrent:8080` |
 | API key | qBittorrent API key (Options > WebUI), sent as a Bearer token; no login needed. Overrides username/password |
 | Username / Password | Web UI credentials (leave empty if auth is bypassed) |
