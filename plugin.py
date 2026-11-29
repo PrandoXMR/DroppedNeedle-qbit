@@ -37,6 +37,7 @@ from droppedneedle_plugin import (
 DEFAULT_CATEGORY = "music"
 SOURCE = "plugin:qbittorrent"
 APPEAR_TIMEOUT = 15.0
+COMPLETION_DELAY = 10.0  # hold finished torrents briefly before reporting completion
 MAX_TORRENT_BYTES = 8 * 1024 * 1024  # .torrent files are tiny; don't read an arbitrary large file
 
 # qBittorrent states (v4 and v5 names) grouped by what they mean to us.
@@ -784,6 +785,12 @@ class QBittorrent:
             raise DownloadFailure("qBittorrent reports the torrent is in an error state", fault="unknown")
 
         done = progress >= 1.0 and state not in _MOVING
+        completion_on = int(info.get("completion_on") or 0)
+        if done and completion_on > 0:
+            import time
+
+            if time.time() - completion_on < COMPLETION_DELAY:
+                done = False
         files = []
         try:
             files = await self._json("torrents/files", hash=info["hash"])
@@ -818,6 +825,12 @@ class QBittorrent:
             return DownloadMaterialization(state="failed")
         if float(info.get("progress", 0.0)) < 1.0 or state in _MOVING:
             return DownloadMaterialization(state="active")
+        completion_on = int(info.get("completion_on") or 0)
+        if completion_on > 0:
+            import time
+
+            if time.time() - completion_on < COMPLETION_DELAY:
+                return DownloadMaterialization(state="active")
 
         files = await self._json("torrents/files", hash=info["hash"])
         save_path = (info.get("save_path") or "").replace("\\", "/").rstrip("/")
