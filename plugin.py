@@ -257,7 +257,10 @@ class QBittorrent:
             return 1
 
     def _allow_hires(self) -> bool:
-        return self._setting("allow_hires").casefold() in {"1", "true", "yes", "on"}
+        value = self._setting("allow_hires").casefold()
+        if not value:
+            return True
+        return value not in {"0", "false", "no", "off"}
 
     # -- HTTP -----------------------------------------------------------
 

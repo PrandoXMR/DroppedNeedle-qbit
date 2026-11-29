@@ -24,7 +24,7 @@ settings.
 | Prowlarr URL / API key | Prowlarr address and key (Settings > General). Leave empty to use a different indexer plugin |
 | Prowlarr categories | Newznab ids, default `3000` (Audio) |
 | Minimum seeders | Default `1` |
-| Allow 24-bit / hi-res releases | Off by default: 24-bit FLAC releases are skipped. Turn on only if your quality list admits them |
+| Allow 24-bit / hi-res releases | On by default (`true`). Possible values: `true`, `false`, `1`, `0`, `yes`, `no`, `on`, `off`. Set to `false` to skip 24-bit / hi-res FLAC releases |
 | qBittorrent URL | Web UI address, e.g. `http://qbittorrent:8080` |
 | API key | qBittorrent API key (Options > WebUI), sent as a Bearer token; no login needed. Overrides username/password |
 | Username / Password | Web UI credentials (leave empty if auth is bypassed) |
@@ -36,10 +36,10 @@ settings.
 ## How it works
 
 - Release titles naming 24-bit or hi-res audio (`FLAC 24-96`, `24bit`,
-  `Hi-Res`, ...) are skipped unless *Allow 24-bit / hi-res releases* is on.
-  DroppedNeedle's plugin quality tier only distinguishes `lossless` from MP3
-  bands, so the plugin has to do this title check itself to keep a 16-bit-only
-  quality list from receiving 24-bit FLACs.
+  `Hi-Res`, ...) are allowed by default. Set *Allow 24-bit / hi-res releases*
+  to `false` to skip them. DroppedNeedle's plugin quality tier only
+  distinguishes `lossless` from MP3 bands, so the plugin uses this title check
+  to keep a 16-bit-only quality list from receiving 24-bit FLACs.
 - Only torrent results (not usenet) are returned; the payload is the magnet
   link, or a stable reference to the release when the indexer only offers a
   `.torrent` file. The plugin remembers Prowlarr's short-lived download link

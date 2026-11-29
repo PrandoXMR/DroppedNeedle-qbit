@@ -80,19 +80,19 @@ async def _hires_handler(url, kw):
     return Response(200, {}, json.dumps(HIRES_RELEASES).encode(), url)
 
 
-async def test_hires_releases_are_skipped_by_default():
+async def test_hires_releases_are_allowed_by_default():
     plugin, _ = make(handler=_hires_handler)
-    results = await plugin.search_album("Artist", "Album")
-    assert [r.plugin.title for r in results] == ["Artist - Album (2020) [FLAC]"]
-
-
-async def test_allow_hires_setting_keeps_hires_releases():
-    plugin, _ = make({"allow_hires": "true"}, handler=_hires_handler)
     results = await plugin.search_album("Artist", "Album")
     assert [r.plugin.title for r in results] == [
         "Artist - Album (2020) [FLAC]",
         "Artist - Album (2020) [FLAC 24-96]",
     ]
+
+
+async def test_allow_hires_false_skips_hires_releases():
+    plugin, _ = make({"allow_hires": "false"}, handler=_hires_handler)
+    results = await plugin.search_album("Artist", "Album")
+    assert [r.plugin.title for r in results] == ["Artist - Album (2020) [FLAC]"]
 
 
 async def test_unconfigured_returns_nothing():
