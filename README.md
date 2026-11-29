@@ -36,15 +36,21 @@ settings.
 
 - Only torrent results (not usenet) are returned; the payload is the magnet
   link, or a stable reference to the release when the indexer only offers a
-  `.torrent` file. At download time the plugin asks Prowlarr for a fresh link,
-  fetches the `.torrent` itself and uploads it to qBittorrent, so qBittorrent
-  never needs to reach Prowlarr and no API key is stored in a link.
+  `.torrent` file. The plugin remembers Prowlarr's short-lived download link
+  for that reference at search time, so the release can still be grabbed if a
+  later search no longer lists it. It fetches the `.torrent` itself and uploads
+  it to qBittorrent, so qBittorrent never needs to reach Prowlarr and no API
+  key is stored in a link. If a remembered link has expired, the plugin searches
+  again and matches by release id/hash, title, indexer and size.
 - Another indexer plugin can still feed this client: set its
-  `target_source = "plugin:qbittorrent"` and put a magnet link or `.torrent`
-  URL in the result payload.
+  `target_source = "plugin:qbittorrent"` and put a magnet link, `.torrent` URL
+  or a path to a local `.torrent` file in the result payload. Local paths may
+  be absolute, relative to the plugin's data folder, or `file://` URLs; the
+  plugin reads the file (up to 8 MiB) and uploads it to qBittorrent.
 - Track-level search is not supported (torrents are albums).
 - Each torrent gets a `droppedneedle-<task id>` tag, which is how later status
-  calls find it. The plugin keeps no state.
+  calls find it. The plugin keeps no per-download state, only a small cache of
+  Prowlarr download links in its plugin state.
 - Folder mode: when the torrent finishes, the files qBittorrent reports are
   translated through the path mapping and handed to DroppedNeedle.
 - Aborted downloads are deleted together with their partial files.
@@ -70,6 +76,15 @@ skipped (usenet, no link, too few seeders). Check that:
 - the same query returns results in Prowlarr's own search page.
 
 Releases with no seeder count are kept; lower *Minimum seeders* to `0` for indexers that report zero.
+
+### "Prowlarr no longer lists this release"
+
+The plugin remembers Prowlarr's download link when it searches and uses it at
+download time, even if the release drops out of a later search. If you still
+see this error, the remembered link has expired or the release was removed
+before this plugin searched for it (for example, a payload from another
+indexer). The log lines `remembered Prowlarr link failed` and `Prowlarr lookup
+failed` say which; run the search again to refresh the link.
 
 ### "has no automatic candidate"
 
